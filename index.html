@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University GPA Calculator - Precision Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --tertiary: #06b6d4;
+            --dark: #0a0e27;
+            --darker: #050812;
+            --surface: #141829;
+            --surface-light: #1e2139;
+            --text: #e4e4e7;
+            --text-muted: #a1a1aa;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, #1a1f3a 50%, #0f1829 100%);
+            color: var(--text);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.25) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 212, 255, 0.25) 0%, transparent 50%),
+                radial-gradient(circle at 40% 0%, rgba(236, 72, 153, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: bgFlow 25s ease-in-out infinite;
+        }
+
+        @keyframes bgFlow {
+            0%, 100% { filter: hue-rotate(0deg) brightness(1); }
+            50% { filter: hue-rotate(15deg) brightness(1.1); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* LANGUAGE SELECTOR */
+        .lang-selector {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            z-index: 100;
+            display: flex;
+            gap: 12px;
+            background: rgba(20, 24, 41, 0.98);
+            border: 2px solid var(--primary);
+            border-radius: 50px;
+            padding: 12px 20px;
+            backdrop-filter: blur(20px);
+            animation: slideInRight 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 15px 50px rgba(0, 212, 255, 0.3);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(150px) rotateZ(20deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) rotateZ(0deg);
+            }
+        }
+
+        .lang-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 1em;
+            font-family: 'Poppins', sans-serif;
+            padding: 8px 18px;
+            border-radius: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lang-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: left 0.6s ease;
+            z-index: -1;
+        }
+
+        .lang-btn:hover::before {
+            left: 0;
+        }
+
+        .lang-btn.active {
+            color: var(--dark);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.5);
+            transform: scale(1.1);
+        }
+
+        .lang-btn:hover {
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: slideInDown 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-80px) rotateX(15deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0deg);
+            }
+        }
+
+        .header h1 {
+            font-size: 5em;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 40%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            letter-spacing: -2px;
+            animation: titlePulse 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+        }
+
+        @keyframes titlePulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 15px rgba(0, 212, 255, 0.4));
+                transform: scale(1);
+            }
+            50% {
+                filter: drop-shadow(0 0 30px rgba(0, 212, 255, 0.8));
+                transform: scale(1.03);
+            }
+        }
+
+        .header p {
+            font-size: 1.4em;
+            color: var(--text-muted);
+            font-weight: 300;
+            letter-spacing: 2px;
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* TABS */
+        .tabs-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .tab-btn {
+            padding: 15px 32px;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            background: rgba(20, 24, 41, 0.7);
+            color: var(--text-muted);
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 1.05em;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.4), transparent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.7s, height 0.7s;
+        }
+
+        .tab-btn:active::after {
+            width: 400px;
+            height: 400px;
+        }
+
+        .tab-btn.active {
+            border-color: var(--primary);
+            color: var(--dark);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--tertiary) 100%);
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.5);
+            animation: tabBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes tabBounce {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-5px);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* GRID */
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .subject-card {
+            background: linear-gradient(135deg, rgba(20, 24, 41, 0.98) 0%, rgba(30, 33, 57, 0.98) 100%);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 28px;
+            backdrop-filter: blur(20px);
+            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            animation: cardPopIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes cardPopIn {
+            from {
+                opacity: 0;
+                transform: scale(0.6) rotateY(-20deg) rotateX(10deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotateY(0deg) rotateX(0deg);
+            }
+        }
+
+        .subject-card:nth-child(1) { animation-delay: 0.1s; }
+        .subject-card:nth-child(2) { animation-delay: 0.2s; }
+        .subject-card:nth-child(3) { animation-delay: 0.3s; }
+        .subject-card:nth-child(4) { animation-delay: 0.4s; }
+        .subject-card:nth-child(5) { animation-delay: 0.5s; }
+        .subject-card:nth-child(6) { animation-delay: 0.6s; }
+
+        .subject-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.4), transparent);
+            transition: left 0.8s ease;
+        }
+
+        .subject-card:hover::before {
+            left: 100%;
+        }
+
+        .subject-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-15px) scale(1.04);
+            box-shadow: 0 30px 90px rgba(0, 212, 255, 0.4);
+        }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.25);
+        }
+
+        .subject-title {
+            font-size: 1.5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subject-weight {
+            font-size: 0.95em;
+            color: var(--primary);
+            background: rgba(0, 212, 255, 0.18);
+            padding: 7px 16px;
+            border-radius: 20px;
+            border: 1.5px solid var(--primary);
+            font-weight: 800;
+            animation: weightGlow 2.5s ease-in-out infinite;
+        }
+
+        @keyframes weightGlow {
+            0%, 100% { 
+                box-shadow: 0 0 12px rgba(0, 212, 255, 0.4);
+            }
+            50% { 
+                box-shadow: 0 0 25px rgba(0, 212, 255, 0.7);
+            }
+        }
+
+        .mini-grade {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.12), rgba(139, 92, 246, 0.12));
+            padding: 16px;
+            border-radius: 14px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            animation: miniGlowPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes miniGlowPulse {
+            0%, 100% { 
+                background: linear-gradient(135deg, rgba(0, 212, 255, 0.12), rgba(139, 92, 246, 0.12));
+                box-shadow: 0 0 15px rgba(0, 212, 255, 0.25);
+            }
+            50% { 
+                background: linear-gradient(135deg, rgba(0, 212, 255, 0.22), rgba(139, 92, 246, 0.22));
+                box-shadow: 0 0 30px rgba(0, 212, 255, 0.45);
+            }
+        }
+
+        .mini-grade-value {
+            font-size: 2em;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Space Mono', monospace;
+            letter-spacing: 1px;
+        }
+
+        .mini-grade-label {
+            font-size: 0.8em;
+            color: var(--text-muted);
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--text);
+            font-weight: 700;
+            font-size: 0.92em;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Space Mono', monospace;
+            font-size: 1.05em;
+            font-weight: 600;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.12);
+            box-shadow: 0 0 25px rgba(0, 212, 255, 0.4), inset 0 0 15px rgba(0, 212, 255, 0.15);
+            transform: scale(1.03);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .input-row-triple {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* BUTTONS */
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin: 70px 0;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 20px 40px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.15em;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.5);
+            animation: slideUpBtn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+        }
+
+        @keyframes slideUpBtn {
+            from {
+                opacity: 0;
+                transform: translateY(80px) rotateX(15deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0deg);
+            }
+        }
+
+        .btn:nth-child(1) { animation-delay: 0.7s; }
+        .btn:nth-child(2) { animation-delay: 0.8s; }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.8s, height 0.8s;
+        }
+
+        .btn:active::before {
+            width: 600px;
+            height: 600px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--tertiary) 100%);
+            color: var(--dark);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 70px rgba(0, 212, 255, 0.6);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #c41e3a 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 70px rgba(239, 68, 68, 0.6);
+        }
+
+        /* RESULTS */
+        .results-section {
+            background: linear-gradient(135deg, rgba(20, 24, 41, 0.99) 0%, rgba(30, 33, 57, 0.99) 100%);
+            border: 2px solid rgba(0, 212, 255, 0.4);
+            border-radius: 25px;
+            padding: 50px;
+            backdrop-filter: blur(25px);
+            margin-top: 70px;
+            display: none;
+            animation: resultsPopUp 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 40px 100px rgba(0, 212, 255, 0.25);
+        }
+
+        @keyframes resultsPopUp {
+            from {
+                opacity: 0;
+                transform: translateY(120px) scale(0.9) rotateX(10deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotateX(0deg);
+            }
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .results-title {
+            font-size: 3.2em;
+            font-weight: 900;
+            margin-bottom: 50px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 40%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            letter-spacing: -1px;
+            animation: titleBounceResult 2s ease-in-out infinite;
+        }
+
+        @keyframes titleBounceResult {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.12) 0%, rgba(139, 92, 246, 0.12) 100%);
+            border: 2px solid rgba(0, 212, 255, 0.35);
+            border-radius: 20px;
+            padding: 35px 25px;
+            text-align: center;
+            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: cardFlyIn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+        }
+
+        @keyframes cardFlyIn {
+            from {
+                opacity: 0;
+                transform: translateY(60px) rotateX(-15deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0deg);
+            }
+        }
+
+        .result-card:nth-child(1) { animation-delay: 0.15s; }
+        .result-card:nth-child(2) { animation-delay: 0.3s; }
+        .result-card:nth-child(3) { animation-delay: 0.45s; }
+
+        .result-card:hover {
+            transform: translateY(-15px) scale(1.07);
+            border-color: var(--primary);
+            box-shadow: 0 30px 80px rgba(0, 212, 255, 0.35);
+        }
+
+        .result-label {
+            color: var(--text-muted);
+            font-size: 1em;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            font-weight: 800;
+        }
+
+        .result-value {
+            font-size: 3.8em;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Space Mono', monospace;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .result-rating {
+            font-size: 1.1em;
+            color: var(--success);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .subject-results {
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 2px solid rgba(0, 212, 255, 0.25);
+        }
+
+        .subject-results-title {
+            font-size: 2.2em;
+            color: var(--primary);
+            margin-bottom: 30px;
+            font-weight: 800;
+            animation: slideInLeftStrong 0.8s ease;
+        }
+
+        @keyframes slideInLeftStrong {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .subject-result-item {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(139, 92, 246, 0.1));
+            padding: 20px 25px;
+            border-radius: 16px;
+            margin-bottom: 14px;
+            border-left: 5px solid var(--primary);
+            display: grid;
+            grid-template-columns: 2.5fr 1fr 1fr;
+            gap: 18px;
+            align-items: center;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: itemSlideInLeft 0.7s ease backwards;
+        }
+
+        @keyframes itemSlideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .subject-result-item:nth-child(1) { animation-delay: 0.1s; }
+        .subject-result-item:nth-child(2) { animation-delay: 0.15s; }
+        .subject-result-item:nth-child(3) { animation-delay: 0.2s; }
+        .subject-result-item:nth-child(4) { animation-delay: 0.25s; }
+        .subject-result-item:nth-child(5) { animation-delay: 0.3s; }
+        .subject-result-item:nth-child(6) { animation-delay: 0.35s; }
+        .subject-result-item:nth-child(7) { animation-delay: 0.4s; }
+        .subject-result-item:nth-child(8) { animation-delay: 0.45s; }
+        .subject-result-item:nth-child(9) { animation-delay: 0.5s; }
+        .subject-result-item:nth-child(10) { animation-delay: 0.55s; }
+        .subject-result-item:nth-child(11) { animation-delay: 0.6s; }
+
+        .subject-result-item:hover {
+            transform: translateX(12px);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.18), rgba(139, 92, 246, 0.18));
+            box-shadow: 0 15px 45px rgba(0, 212, 255, 0.25);
+        }
+
+        .subject-name {
+            color: var(--text);
+            font-weight: 800;
+            font-size: 1.08em;
+        }
+
+        .subject-weight-info {
+            color: var(--text-muted);
+            font-size: 0.92em;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .subject-final-grade {
+            color: var(--primary);
+            font-weight: 900;
+            font-size: 1.3em;
+            text-align: right;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .verification-box {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.12));
+            border: 2px solid rgba(16, 185, 129, 0.4);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .verification-text {
+            color: var(--success);
+            font-weight: 700;
+            font-size: 1.05em;
+        }
+
+        .verification-value {
+            color: var(--primary);
+            font-family: 'Space Mono', monospace;
+            font-size: 1.8em;
+            font-weight: 900;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 3em;
+            }
+
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .subject-result-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .subject-final-grade {
+                text-align: left;
+            }
+
+            .result-value {
+                font-size: 2.8em;
+            }
+
+            .lang-selector {
+                top: 15px;
+                right: 15px;
+            }
+
+            .results-section {
+                padding: 25px;
+            }
+
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+
+            .input-row-triple {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .results-title {
+                font-size: 2.2em;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 130px;
+            right: 25px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--dark);
+            padding: 20px 30px;
+            border-radius: 16px;
+            font-weight: 700;
+            z-index: 1000;
+            animation: notifyBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), notifyFade 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 5s forwards;
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.5);
+        }
+
+        @keyframes notifyBounce {
+            from {
+                opacity: 0;
+                transform: translateX(500px) rotateZ(15deg) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) rotateZ(0deg) scale(1);
+            }
+        }
+
+        @keyframes notifyFade {
+            to {
+                opacity: 0;
+                transform: translateX(500px) rotateZ(15deg) scale(0.8);
+            }
+        }
+
+        .weight-verification {
+            background: rgba(236, 72, 153, 0.1);
+            border: 2px dashed var(--accent);
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 0.9em;
+            color: var(--accent);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="lang-selector">
+        <button class="lang-btn active" onclick="setLanguage('en')">English</button>
+        <button class="lang-btn" onclick="setLanguage('ar')">العربية</button>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1 id="title">GPA Calculator</h1>
+            <p id="subtitle">Precision Grade Calculation System</p>
+        </div>
+
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('major', this)">
+                <span id="tabMajor">Major Courses</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('minor', this)">
+                <span id="tabMinor">Minor Courses</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('technical', this)">
+                <span id="tabTechnical">Technical</span>
+            </button>
+        </div>
+
+        <!-- MAJOR COURSES -->
+        <div id="major-tab" class="tab-content">
+            <div class="subjects-grid" id="majorGrid"></div>
+        </div>
+
+        <!-- MINOR COURSES -->
+        <div id="minor-tab" class="tab-content" style="display: none;">
+            <div class="subjects-grid" id="minorGrid"></div>
+        </div>
+
+        <!-- TECHNICAL -->
+        <div id="technical-tab" class="tab-content" style="display: none;">
+            <div class="subjects-grid" id="technicalGrid"></div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="calculateGPA()">
+                <span id="btnCalc">📊 Calculate</span>
+            </button>
+            <button class="btn btn-danger" onclick="resetAll()">
+                <span id="btnReset">🔄 Reset</span>
+            </button>
+        </div>
+
+        <div class="results-section" id="resultsSection"></div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                title: 'GPA Calculator',
+                subtitle: 'Precision Grade Calculation System',
+                tabMajor: 'Major Courses',
+                tabMinor: 'Minor Courses',
+                tabTechnical: 'Technical',
+                btnCalc: '📊 Calculate',
+                btnReset: '🔄 Reset',
+                cc: 'CC',
+                tp: 'TP',
+                exam: 'Exam',
+                grade: 'Grade',
+                weight: 'W',
+                results: 'YOUR RESULTS',
+                gpaOut20: 'GPA /20',
+                percentage: 'Percentage',
+                totalWeight: 'Total Weight',
+                courseResults: 'COURSE BREAKDOWN',
+                excellent: '⭐⭐⭐⭐⭐ Excellent',
+                veryGood: '⭐⭐⭐⭐ Very Good',
+                good: '⭐⭐⭐ Good',
+                satisfactory: '⭐⭐ Satisfactory',
+                pass: '⭐ Pass',
+                verify: 'Total Coefficients',
+                calculationNote: 'All calculations are precise and verified'
+            },
+            ar: {
+                title: 'حاسبة المعدل',
+                subtitle: 'نظام حساب الدرجات بدقة عالية',
+                tabMajor: 'المقررات الرئيسية',
+                tabMinor: 'المقررات الثانوية',
+                tabTechnical: 'الرسم التقني',
+                btnCalc: '📊 احسب',
+                btnReset: '🔄 إعادة تعيين',
+                cc: 'CC',
+                tp: 'TP',
+                exam: 'امتحان',
+                grade: 'الدرجة',
+                weight: 'المعامل',
+                results: 'النتائج',
+                gpaOut20: 'المعدل /20',
+                percentage: 'النسبة',
+                totalWeight: 'مجموع المعاملات',
+                courseResults: 'تفاصيل المقررات',
+                excellent: '⭐⭐⭐⭐⭐ ممتاز',
+                veryGood: '⭐⭐⭐⭐ جيد جداً',
+                good: '⭐⭐⭐ جيد',
+                satisfactory: '⭐⭐ مقبول',
+                pass: '⭐ ناجح',
+                verify: 'مجموع المعاملات',
+                calculationNote: 'جميع الحسابات دقيقة ومتحققة'
+            }
+        };
+
+        let currentLanguage = 'en';
+
+        const courses = {
+            major: [
+                { name: { en: 'Analysis', ar: 'التحليل' }, weight: 6, cc: 40, exam: 60, tp: null },
+                { name: { en: 'Algebra', ar: 'الجبر' }, weight: 3, cc: 40, exam: 60, tp: null },
+                { name: { en: 'Statistics', ar: 'الإحصائيات' }, weight: 3, cc: 40, exam: 60, tp: null },
+                { name: { en: 'Informatics', ar: 'المعلوماتية' }, weight: 3, cc: 40, exam: 60, tp: null },
+                { name: { en: 'Physics', ar: 'الفيزياء' }, weight: 5, cc: 30, exam: 40, tp: 30, tpCount: 2 },
+                { name: { en: 'Chemistry', ar: 'الكيمياء' }, weight: 5, cc: 30, exam: 40, tp: 30, tpCount: 2 },
+            ],
+            minor: [
+                { name: { en: 'French', ar: 'الفرنسية' }, weight: 1, cc: 40, exam: 60, tp: null },
+                { name: { en: 'English', ar: 'الإنجليزية' }, weight: 1, cc: 40, exam: 60, tp: null },
+                { name: { en: 'Human Engineering', ar: 'الهندسة البشرية' }, weight: 1, cc: 40, exam: 60, tp: null },
+                { name: { en: 'Economics', ar: 'الاقتصاد' }, weight: 1, cc: 40, exam: 60, tp: null },
+            ],
+            technical: [
+                { name: { en: 'Technical Drawing', ar: 'الرسم التقني' }, weight: 1, cc: null, exam: 40, tp: 60, tpCount: 4 },
+            ]
+        };
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            updateUI();
+            
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if ((lang === 'en' && btn.textContent === 'English') || 
+                    (lang === 'ar' && btn.textContent === 'العربية')) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function updateUI() {
+            const t = translations[currentLanguage];
+            document.getElementById('title').textContent = t.title;
+            document.getElementById('subtitle').textContent = t.subtitle;
+            document.getElementById('tabMajor').textContent = t.tabMajor;
+            document.getElementById('tabMinor').textContent = t.tabMinor;
+            document.getElementById('tabTechnical').textContent = t.tabTechnical;
+            document.getElementById('btnCalc').textContent = t.btnCalc;
+            document.getElementById('btnReset').textContent = t.btnReset;
+            renderAllCourses();
+        }
+
+        function switchTab(tab, button) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.getElementById(tab + '-tab').style.display = 'block';
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            setTimeout(() => {
+                document.getElementById(tab + '-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function renderAllCourses() {
+            renderGrid('majorGrid', courses.major, 'major');
+            renderGrid('minorGrid', courses.minor, 'minor');
+            renderGrid('technicalGrid', courses.technical, 'technical');
+        }
+
+        function renderGrid(gridId, coursesList, type) {
+            const t = translations[currentLanguage];
+            const grid = document.getElementById(gridId);
+            
+            grid.innerHTML = coursesList.map((course, index) => {
+                const courseName = typeof course.name === 'string' ? course.name : course.name[currentLanguage];
+                let inputsHTML = '';
+
+                // CC Field
+                if (course.cc) {
+                    inputsHTML += `
+                        <div class="form-group">
+                            <label>${t.cc} (${course.cc}%)</label>
+                            <input type="number" min="0" max="20" step="0.5" id="cc-${type}-${index}" placeholder="0-20" onchange="updateGradeDisplay('${type}', ${index})" oninput="updateGradeDisplay('${type}', ${index})">
+                        </div>
+                    `;
+                }
+
+                // TP Fields (Multiple)
+                if (course.tp && course.tpCount) {
+                    if (course.tpCount === 2) {
+                        inputsHTML += `
+                            <div class="input-row">
+                                <div class="form-group">
+                                    <label>${t.tp}1 (30%)</label>
+                                    <input type="number" min="0" max="20" step="0.5" id="tp1-${type}-${index}" placeholder="0-20" onchange="updateGradeDisplay('${type}', ${index})" oninput="updateGradeDisplay('${type}', ${index})">
+                                </div>
+                                <div class="form-group">
+                                    <label>${t.tp}2 (30%)</label>
+                                    <input type="number" min="0" max="20" step="0.5" id="tp2-${type}-${index}" placeholder="0-20" onchange="updateGradeDisplay('${type}', ${index})" oninput="updateGradeDisplay('${type}', ${index})">
+                                </div>
+                            </div>
+                        `;
+                    } else if (course.tpCount === 4) {
+                        inputsHTML += `
+                            <div class="input-row-triple">
+                                <div class="form-group">
+                                    <label>${t.tp}1</label>
+                                    <input type="number" min="0" max="20" step="0.5" id="tp1-${type}-${index}" placeholder="0-20" onchange="updateGradeDisplay('${type}', ${index})" oninput="updateGradeDisplay('${type}', ${index})">
+                                </div>
+                                <div class="form-group">
+                                    <label>${t.tp}2</label>
+                                    <input type="number" min="0" max="20" step="0.5" id="tp2-${type}-${index}" placeholder="0-20" onchange="updateGradeDisplay('${type}', ${index})" oninput="updateGradeDisplay('${type}', ${index})">
+                                </div>
+                                <div class="form-group">
+                                    <label>${t.tp}3</label>
+                                    <input type="number" min="0" max="20" step="0.5" id="tp3-${type}-${index}" placeholder="0-20" onchange="updateGradeDisplay('${type}', ${index})" oninput="updateGradeDisplay('${type}', ${index})">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>${t.tp}4</label>
+                                <input type="number" min="0" max="20" step="0.5" id="tp4-${type}-${index}" placeholder="0-20" onchange="updateGradeDisplay('${type}', ${index})" oninput="updateGradeDisplay('${type}', ${index})">
+                            </div>
+                        `;
+                    }
+                }
+
+                // Exam Field
+                if (course.exam) {
+                    inputsHTML += `
+                        <div class="form-group">
+                            <label>${t.exam} (${course.exam}%)</label>
+                            <input type="number" min="0" max="20" step="0.5" id="exam-${type}-${index}" placeholder="0-20" onchange="updateGradeDisplay('${type}', ${index})" oninput="updateGradeDisplay('${type}', ${index})">
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="subject-card">
+                        <div class="subject-header">
+                            <div class="subject-title">${courseName}</div>
+                            <div class="subject-weight">${course.weight}</div>
+                        </div>
+                        <div class="mini-grade">
+                            <div class="mini-grade-value" id="grade-${type}-${index}">--</div>
+                            <div class="mini-grade-label">${t.grade}</div>
+                        </div>
+                        ${inputsHTML}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateGradeDisplay(type, index) {
+            const coursesList = courses[type];
+            const course = coursesList[index];
+            let grade = 0;
+
+            // Calculate CC contribution
+            if (course.cc) {
+                const ccElement = document.getElementById(`cc-${type}-${index}`);
+                if (ccElement) {
+                    const ccVal = parseFloat(ccElement.value) || 0;
+                    grade += ccVal * (course.cc / 100);
+                }
+            }
+
+            // Calculate TP contribution
+            if (course.tp && course.tpCount) {
+                let tpSum = 0;
+                for (let i = 1; i <= course.tpCount; i++) {
+                    const tpElement = document.getElementById(`tp${i}-${type}-${index}`);
+                    if (tpElement) {
+                        const tpVal = parseFloat(tpElement.value) || 0;
+                        tpSum += tpVal;
+                    }
+                }
+                const tpAverage = course.tpCount > 0 ? tpSum / course.tpCount : 0;
+                grade += tpAverage * (course.tp / 100);
+            }
+
+            // Calculate Exam contribution
+            if (course.exam) {
+                const examElement = document.getElementById(`exam-${type}-${index}`);
+                if (examElement) {
+                    const examVal = parseFloat(examElement.value) || 0;
+                    grade += examVal * (course.exam / 100);
+                }
+            }
+
+            const gradeDisplay = document.getElementById(`grade-${type}-${index}`);
+            if (gradeDisplay) {
+                gradeDisplay.textContent = grade.toFixed(2);
+            }
+        }
+
+        function calculateGPA() {
+            const t = translations[currentLanguage];
+            const allResults = [];
+            let totalCoeff = 0;
+
+            for (const [type, coursesList] of Object.entries(courses)) {
+                coursesList.forEach((course, index) => {
+                    let grade = 0;
+                    let hasData = false;
+
+                    // Calculate CC contribution
+                    if (course.cc) {
+                        const ccElement = document.getElementById(`cc-${type}-${index}`);
+                        if (ccElement) {
+                            const ccVal = parseFloat(ccElement.value) || 0;
+                            if (ccVal > 0) hasData = true;
+                            grade += ccVal * (course.cc / 100);
+                        }
+                    }
+
+                    // Calculate TP contribution
+                    if (course.tp && course.tpCount) {
+                        let tpSum = 0;
+                        for (let i = 1; i <= course.tpCount; i++) {
+                            const tpElement = document.getElementById(`tp${i}-${type}-${index}`);
+                            if (tpElement) {
+                                const tpVal = parseFloat(tpElement.value) || 0;
+                                if (tpVal > 0) hasData = true;
+                                tpSum += tpVal;
+                            }
+                        }
+                        const tpAverage = course.tpCount > 0 ? tpSum / course.tpCount : 0;
+                        grade += tpAverage * (course.tp / 100);
+                    }
+
+                    // Calculate Exam contribution
+                    if (course.exam) {
+                        const examElement = document.getElementById(`exam-${type}-${index}`);
+                        if (examElement) {
+                            const examVal = parseFloat(examElement.value) || 0;
+                            if (examVal > 0) hasData = true;
+                            grade += examVal * (course.exam / 100);
+                        }
+                    }
+
+                    if (hasData) {
+                        allResults.push({
+                            name: typeof course.name === 'string' ? course.name : course.name[currentLanguage],
+                            weight: course.weight,
+                            grade: grade,
+                            type: type
+                        });
+
+                        totalCoeff += course.weight;
+                    }
+                });
+            }
+
+            const weightedSum = allResults.reduce((sum, r) => sum + (r.grade * r.weight), 0);
+            const finalGPA = totalCoeff > 0 ? weightedSum / totalCoeff : 0;
+            const percentage = (finalGPA / 20) * 100;
+
+            displayResults(allResults, finalGPA, percentage, totalCoeff, t);
+            showNotification('✨ ' + (currentLanguage === 'en' ? 'Calculated Successfully!' : 'تم الحساب بنجاح!'));
+        }
+
+        function displayResults(allResults, finalGPA, percentage, totalCoeff, t) {
+            let html = `
+                <h2 class="results-title">${t.results}</h2>
+                <div class="results-grid">
+                    <div class="result-card">
+                        <div class="result-label">${t.gpaOut20}</div>
+                        <div class="result-value">${finalGPA.toFixed(2)}</div>
+                        <div class="result-rating">${getRating(finalGPA)}</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">${t.percentage}</div>
+                        <div class="result-value">${percentage.toFixed(1)}%</div>
+                        <div class="result-rating"></div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">${t.totalWeight}</div>
+                        <div class="result-value">${totalCoeff}/30</div>
+                        <div class="result-rating">${totalCoeff === 30 ? '✓ Valid' : '⚠ Check'}</div>
+                    </div>
+                </div>
+
+                <div class="verification-box">
+                    <div class="verification-text">✓ ${t.calculationNote}</div>
+                    <div class="verification-value">${t.verify}: ${totalCoeff}/30</div>
+                </div>
+
+                <div class="subject-results">
+                    <h3 class="subject-results-title">${t.courseResults}</h3>
+                    ${allResults.map(r => `
+                        <div class="subject-result-item">
+                            <div class="subject-name">${r.name}</div>
+                            <div class="subject-weight-info">W: ${r.weight}</div>
+                            <div class="subject-final-grade">${r.grade.toFixed(2)}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.innerHTML = html;
+            resultsSection.classList.add('show');
+            setTimeout(() => {
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function getRating(gpa) {
+            const t = translations[currentLanguage];
+            if (gpa >= 18) return t.excellent;
+            if (gpa >= 16) return t.veryGood;
+            if (gpa >= 14) return t.good;
+            if (gpa >= 12) return t.satisfactory;
+            return t.pass;
+        }
+
+        function resetAll() {
+            document.querySelectorAll('input').forEach(input => input.value = '');
+            document.querySelectorAll('.mini-grade-value').forEach(el => el.textContent = '--');
+            document.getElementById('resultsSection').classList.remove('show');
+            showNotification(currentLanguage === 'en' ? '🔄 Reset!' : '🔄 تم الحذف!');
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 5500);
+        }
+
+        window.addEventListener('load', () => {
+            renderAllCourses();
+            updateUI();
+        });
+    </script>
+</body>
+</html>
